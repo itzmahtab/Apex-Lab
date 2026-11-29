@@ -7,6 +7,8 @@ import assets from "./.open-next/embedded-assets.json";
 // @ts-expect-error re-exported Durable Object classes required by the OpenNext bundle
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
+import { handleSubscribe, handleUnsubscribe, sendReminders, type NotifyEnv } from "./notify";
+
 const table = assets as Record<string, { type: string; body: string; b64?: boolean }>;
 
 const decode = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -27,12 +29,16 @@ async function keepLiveTimingAwake(env: { LIVETIMING_API_URL?: string }) {
 }
 
 export default {
-  async scheduled(_event: unknown, env: { LIVETIMING_API_URL?: string }, ctx: { waitUntil(p: Promise<unknown>): void }) {
-    ctx.waitUntil(keepLiveTimingAwake(env));
+  async scheduled(event: { scheduledTime: number }, env: { LIVETIMING_API_URL?: string } & NotifyEnv, ctx: { waitUntil(p: Promise<unknown>): void }) {
+    // The cron fires every minute (for 5-minute session reminders); the keep-alive only needs every 10th.
+    if (new Date(event.scheduledTime).getUTCMinutes() % 10 === 0) ctx.waitUntil(keepLiveTimingAwake(env));
+    ctx.waitUntil(sendReminders(env, event.scheduledTime).catch((e) => console.log("[f1-lab] reminders failed", e instanceof Error ? e.message : e)));
   },
 
   async fetch(request: Request, env: unknown, ctx: unknown) {
     const { pathname } = new URL(request.url);
+    if (pathname === "/api/subscribe") return handleSubscribe(request, env as NotifyEnv);
+    if (pathname === "/api/unsubscribe") return handleUnsubscribe(request, env as NotifyEnv);
     const a = request.method === "GET" || request.method === "HEAD" ? table[pathname] : undefined;
     if (a && pathname.startsWith("/_next/static/")) {
       return new Response(request.method === "HEAD" ? null : a.b64 ? decode(a.body) : a.body, {

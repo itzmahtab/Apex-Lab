@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoMark } from "@/components/brand";
 import { NavLinks, UtcClock } from "@/components/nav-links";
+import { SubscribeForm } from "@/components/subscribe-form";
 import { cn } from "@/lib/cn";
 
 export const PageContainer = ({ children, className }: { children: ReactNode; className?: string }) => (
@@ -41,6 +42,7 @@ export function AppFooter() {
         <div className="max-w-xl space-y-3">
           <p className="text-fg">Independent, unofficial fan project.</p>
           <p>Not affiliated with, endorsed by or connected to Formula 1, the FIA, or any team or driver.</p>
+          <SubscribeForm />
           <p className="mono text-xs text-subtle">DATA / <a className="underline underline-offset-4 hover:text-fg" href="https://openf1.org" rel="noopener noreferrer">OpenF1</a> · <a className="underline underline-offset-4 hover:text-fg" href="https://jolpi.ca" rel="noopener noreferrer">Jolpica</a> — unofficial community APIs</p>
         </div>
         <nav aria-label="Footer"><ul className="grid grid-cols-2 gap-x-8 gap-y-2 uppercase">
