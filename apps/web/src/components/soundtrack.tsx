@@ -145,6 +145,7 @@ const writePref = (on: boolean) => { try { localStorage.setItem(PREF, on ? "on" 
 export function Soundtrack() {
   const engine = useRef<Engine | FilePlayer | null>(null);
   const [on, setOn] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
 
   const play = useCallback(async () => {
     try {
@@ -158,7 +159,11 @@ export function Soundtrack() {
   // on unless the visitor muted it: start at the first interaction (browsers require one)
   useEffect(() => {
     if (!readPref()) return;
-    const go = () => { void play(); remove(); };
+    const go = (e: Event) => {
+      remove();
+      // a first click on the sound button itself is handled by its own onClick (else it would toggle twice)
+      if (!button.current?.contains(e.target as Node)) void play();
+    };
     const remove = () => ["pointerdown", "keydown"].forEach((e) => document.removeEventListener(e, go));
     ["pointerdown", "keydown"].forEach((e) => document.addEventListener(e, go, { once: true }));
     return remove;
@@ -166,7 +171,7 @@ export function Soundtrack() {
   useEffect(() => () => { engine.current?.stop(); }, []);
 
   return (
-    <button type="button" onClick={(e) => { e.stopPropagation(); if (on) stop(); else void play(); }} aria-pressed={on}
+    <button ref={button} type="button" onClick={(e) => { e.stopPropagation(); if (on) stop(); else void play(); }} aria-pressed={on}
       aria-label={on ? "Mute background music" : "Play background music"}
       className="fixed bottom-4 right-4 z-[500] flex h-11 items-center gap-2 rounded-lg border-2 border-border-strong bg-bg px-3 text-[11px] uppercase text-fg shadow-[4px_4px_0_var(--color-blood)] transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--color-blood)] active:translate-y-px sm:bottom-6 sm:right-6">
       <span className="flex h-4 items-end gap-[3px]" aria-hidden>
