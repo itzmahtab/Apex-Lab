@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * Original background anthem, synthesised live with Web Audio. No audio files, no third-party music.
  * 128 BPM in D minor: kick + hats, an engine-like detuned saw drone that "revs" every 8 bars, a
  * 16th-note bass arpeggio, and broad chord stabs over i–VI–III–VII (Dm–B♭–F–C).
- * Browsers block audio until the visitor interacts, so it starts off; the choice is remembered and,
- * if it was on, resumes at the first tap/click/keypress of the next visit.
+ * On by default: browsers block audio until the visitor interacts, so it starts at the first
+ * tap/click/keypress. Muting is remembered; a visitor who muted stays muted on later visits.
  */
 
 const BPM = 128, STEP = 60 / BPM / 4; // 16th-note length in seconds
@@ -127,23 +127,35 @@ class Engine {
   }
 }
 
-const readPref = () => { try { return localStorage.getItem(PREF) === "on"; } catch { return false; } };
+/**
+ * Optional: your own track instead of the synthesised anthem. Set NEXT_PUBLIC_BGM_URL at build time to
+ * any audio file URL (mp3/ogg/m4a) you have the rights to stream; it loops at a low volume.
+ */
+const BGM_URL = process.env.NEXT_PUBLIC_BGM_URL;
+
+class FilePlayer {
+  private el = Object.assign(new Audio(BGM_URL), { loop: true, volume: 0.45, preload: "none" });
+  async start() { await this.el.play(); }
+  stop() { this.el.pause(); }
+}
+
+const readPref = () => { try { return localStorage.getItem(PREF) !== "off"; } catch { return true; } };
 const writePref = (on: boolean) => { try { localStorage.setItem(PREF, on ? "on" : "off"); } catch { /* storage blocked */ } };
 
 export function Soundtrack() {
-  const engine = useRef<Engine | null>(null);
+  const engine = useRef<Engine | FilePlayer | null>(null);
   const [on, setOn] = useState(false);
 
   const play = useCallback(async () => {
     try {
-      engine.current ??= new Engine();
+      engine.current ??= BGM_URL ? new FilePlayer() : new Engine();
       await engine.current.start();
       setOn(true); writePref(true);
     } catch { setOn(false); }
   }, []);
   const stop = useCallback(() => { engine.current?.stop(); setOn(false); writePref(false); }, []);
 
-  // returning visitor who left the sound on: resume at the first interaction (browsers require one)
+  // on unless the visitor muted it: start at the first interaction (browsers require one)
   useEffect(() => {
     if (!readPref()) return;
     const go = () => { void play(); remove(); };
