@@ -7,7 +7,7 @@
 The whole Formula 1 season on one live planet. Countdowns, results from every session, standings,
 every circuit in 3D, a live timing dashboard and a lap-by-lap telemetry lab — all in one place.
 
-### [**▶ Live site**](https://f1-lab.hero90960.workers.dev) · [Live timing](https://f1-lab.hero90960.workers.dev/live) · [Qatar GP in 3D](https://f1-lab.hero90960.workers.dev/gp/22?season=2026) · [Monaco 2024: Leclerc vs Piastri](https://f1-lab.hero90960.workers.dev/compare?session=9519&a=16&la=25&b=81&lb=23)
+### [**▶ Live site**](https://f1-lab.1ive-site.workers.dev) · [Live timing](https://f1-lab.1ive-site.workers.dev/live) · [Qatar GP in 3D](https://f1-lab.1ive-site.workers.dev/gp/22?season=2026) · [Monaco 2024: Leclerc vs Piastri](https://f1-lab.1ive-site.workers.dev/compare?session=9519&a=16&la=25&b=81&lb=23)
 
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)

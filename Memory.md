@@ -118,7 +118,7 @@ and deployment are future work.
     (F1 live timing) returned 401 from the build environment.
 -   **Deployed:** Cloudflare Workers via OpenNext, with a KV namespace `apexlab-openf1-cache`
     (binding `OPENF1_CACHE`). Moved 2026-11-29 to its own Cloudflare account as Worker `f1-lab`:
-    https://f1-lab.hero90960.workers.dev. The old `apexlab.cou-hackathon.workers.dev` is being shut down.
+    https://f1-lab.1ive-site.workers.dev. The old `apexlab.cou-hackathon.workers.dev` is being shut down.
 -   **UI rebuilt:** landing page, compare workspace (track dominance map, synced telemetry, sectors,
     lap stats), calendar, event and session pages (fastest laps, tyre strategy), share card.
 -   **Verified by running:** 33 Vitest + 13 pytest tests; production build; live API checks (Monaco 2024

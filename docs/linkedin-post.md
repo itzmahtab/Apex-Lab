@@ -37,7 +37,7 @@ Design-wise I went all in on abstract brutalism: concrete textures, raw Arial Bl
 
 Stack: Next.js 16 · React 19 · TypeScript · three.js · Tailwind v4 · Cloudflare Workers + KV + Cron · Render · Playwright + axe
 
-🔗 Live: https://f1-lab.hero90960.workers.dev
+🔗 Live: https://f1-lab.1ive-site.workers.dev
 💻 Code: https://github.com/itzmahtab/Apex-Lab
 
 Huge thanks to the open-source F1 community behind OpenF1, Jolpica and f1-livetiming-api. This doesn't exist without them.
