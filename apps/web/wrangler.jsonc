@@ -1,17 +1,27 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "apexlab",
+  "name": "f1-lab",
   "main": "worker-entry.ts",
+  "account_id": "c62c82b7ca71659d90e3cab3639043a0",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "vars": {
     "DATA_SOURCE": "openf1",
     // Real-time timing for /live: a hosted julesr0y/f1-livetiming-api instance
-    "LIVETIMING_API_URL": "https://f1-live-api-x79b.onrender.com"
+    "LIVETIMING_API_URL": "https://f1-live-api-x79b.onrender.com",
+    // SMTP_USER / SMTP_PASS are Worker secrets (`wrangler secret put`). Set PUBLIC_URL to pin the link
+    // base in emails; otherwise the Worker uses the origin it was last reached on.
+    "SMTP_HOST": "smtp.gmail.com",
+    "SMTP_PORT": "465"
   },
-  // Every 10 minutes: ping the Render instance so its free tier never sleeps (see worker-entry.ts)
-  "triggers": { "crons": ["*/10 * * * *"] },
+  // Every minute: session reminders 5 min before Qualifying / Race; every 10th minute also pings the
+  // Render instance so its free tier never sleeps (see worker-entry.ts)
+  "triggers": { "crons": ["* * * * *"] },
   // Durable cache for OpenF1 responses (completed sessions are cached for 30 days)
-  "kv_namespaces": [{ "binding": "OPENF1_CACHE", "id": "834e0d749dfd4ac7a35d3d8c73094715" }],
+  "kv_namespaces": [
+    { "binding": "OPENF1_CACHE", "id": "a5be0f7334f64ba3a88ac41a59b275e9" },
+    // Reminder subscribers (sub:<email>), sent-flags and a cached calendar
+    { "binding": "SUBSCRIBERS", "id": "4487b068cabd496e868de901ebca3fc8" }
+  ],
   "observability": { "enabled": true }
 }

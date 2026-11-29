@@ -84,6 +84,16 @@ test.describe("season hub", () => {
     await expect(page.getByRole("button", { name: "Play background music" })).toBeVisible();
   });
 
+  test("background music is on by default and starts at the first interaction; muting is remembered", async ({ page }) => {
+    await page.goto("/");
+    await page.getByText("Independent, unofficial fan project.").click();
+    await expect(page.getByRole("button", { name: "Mute background music" })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Mute background music" }).click();
+    await page.reload();
+    await page.getByText("Independent, unofficial fan project.").click();
+    await expect(page.getByRole("button", { name: "Play background music" })).toHaveAttribute("aria-pressed", "false");
+  });
+
   test("small screens get a menu instead of the inline nav", async ({ page, isMobile }) => {
     test.skip(!isMobile, "mobile only");
     await page.goto("/");
