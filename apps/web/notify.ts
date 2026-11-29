@@ -75,6 +75,8 @@ export async function handleSubscribe(request: Request, env: NotifyEnv): Promise
   await env.SUBSCRIBERS.put(key, JSON.stringify({ token, at: new Date().toISOString() }));
 
   const base = env.PUBLIC_URL ?? new URL(request.url).origin;
+  // Remember our own address so the cron (which has no request) can link back, whatever the subdomain is.
+  if (!env.PUBLIC_URL) await env.SUBSCRIBERS.put("meta:base", new URL(request.url).origin);
   if (env.SMTP_USER && env.SMTP_PASS) {
     const t = transport(env);
     try {
@@ -165,7 +167,7 @@ export async function sendReminders(env: NotifyEnv, now = Date.now()) {
   const due = dueSessions(await calendar(env, year), now);
   if (!due.length) return;
 
-  const base = env.PUBLIC_URL ?? "https://f1-lab.cou-hackathon.workers.dev";
+  const base = env.PUBLIC_URL ?? (await env.SUBSCRIBERS.get("meta:base")) ?? "";
   const subs = await allSubscribers(env);
   const t = transport(env);
   try {
