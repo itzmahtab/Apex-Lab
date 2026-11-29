@@ -117,13 +117,16 @@ and deployment are future work.
 -   **Real data:** OpenF1 (free, public, 2023+) via `packages/openf1`. FastF1 is not used: its upstream
     (F1 live timing) returned 401 from the build environment.
 -   **Deployed:** Cloudflare Workers via OpenNext, with a KV namespace `apexlab-openf1-cache`
-    (binding `OPENF1_CACHE`). Live at https://apexlab.cou-hackathon.workers.dev.
+    (binding `OPENF1_CACHE`). Moved 2026-11-29 to its own Cloudflare account as Worker `f1-lab`:
+    https://f1-lab.hero90960.workers.dev. The old `apexlab.cou-hackathon.workers.dev` is being shut down.
 -   **UI rebuilt:** landing page, compare workspace (track dominance map, synced telemetry, sectors,
     lap stats), calendar, event and session pages (fastest laps, tyre strategy), share card.
 -   **Verified by running:** 33 Vitest + 13 pytest tests; production build; live API checks (Monaco 2024
     Q delta +0.154 s matches official); browser journeys on desktop and mobile with no console errors.
 -   **Playwright + axe suite** (24 tests, desktop + mobile, offline demo data) added and wired into CI;
     it found and fixed a WCAG contrast failure (white on #FF453A) and invalid <dl> markup.
+-   **Session reminders:** footer subscribe form; the Worker emails subscribers 5 min before every
+    Qualifying and Race (Gmail SMTP via nodemailer, `apps/web/notify.ts`, KV `SUBSCRIBERS`).
 -   **Not done:** manual screen-reader audit, light theme, saved comparisons,
     driver profile pages, the workers.dev subdomain change (needs owner confirmation: it would also move
     the account's other Worker, `cou-hackathon`).
