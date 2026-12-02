@@ -89,6 +89,7 @@ export async function handleSubscribe(request: Request, env: NotifyEnv): Promise
 <p><a style="display:inline-block;background:#0047ab;color:#fff;padding:12px 18px;text-decoration:none;font-weight:bold" href="${base}">Open F1 Lab</a></p>`,
           unsubLink(base, email, token)),
       });
+      console.log("[f1-lab] welcome mail sent");
     } catch (e) {
       console.log("[f1-lab] welcome mail failed", e instanceof Error ? e.message : e);
     } finally {
@@ -120,15 +121,29 @@ interface Slot { date: string; time?: string }
 interface JRace { season: string; round: string; raceName: string; date: string; time?: string; Qualifying?: Slot; Circuit?: { circuitName?: string } }
 interface Due { id: string; race: JRace; kind: "Qualifying" | "Race"; start: Date }
 
-async function calendar(env: NotifyEnv, year: number): Promise<JRace[]> {
-  const key = `cal:${year}`;
+// The calendar is kept in KV with no expiry and refreshed every 6 h. Jolpica often answers 429 under
+// load; a failed refresh keeps the last good copy (and retries in 10 min) so no reminder is missed.
+const CAL_FRESH_MS = 6 * 3600_000, CAL_RETRY_MS = 10 * 60_000;
+
+async function calendar(env: NotifyEnv, year: number, now: number): Promise<JRace[]> {
+  const key = `calendar:${year}`;
   const cached = await env.SUBSCRIBERS!.get(key);
-  if (cached) return JSON.parse(cached) as JRace[];
-  const r = await fetch(`https://api.jolpi.ca/ergast/f1/${year}.json?limit=100`, { headers: { "user-agent": "F1 Lab reminders" } });
-  if (!r.ok) throw new Error(`calendar ${r.status}`);
-  const races = ((await r.json()) as { MRData: { RaceTable: { Races: JRace[] } } }).MRData.RaceTable.Races;
-  await env.SUBSCRIBERS!.put(key, JSON.stringify(races), { expirationTtl: 6 * 3600 });
-  return races;
+  const stale = cached ? (JSON.parse(cached) as { at: number; races: JRace[] }) : null;
+  if (stale && now - stale.at < CAL_FRESH_MS) return stale.races;
+  try {
+    const r = await fetch(`https://api.jolpi.ca/ergast/f1/${year}.json?limit=100`, { headers: { "user-agent": "F1 Lab reminders" } });
+    if (!r.ok) throw new Error(`calendar ${r.status}`);
+    const races = ((await r.json()) as { MRData: { RaceTable: { Races: JRace[] } } }).MRData.RaceTable.Races;
+    if (!races.length && stale) return stale.races;
+    await env.SUBSCRIBERS!.put(key, JSON.stringify({ at: now, races }));
+    return races;
+  } catch (e) {
+    if (!stale) throw e;
+    console.log("[f1-lab] calendar refresh failed, using cached copy", e instanceof Error ? e.message : e);
+    // push the next attempt out so a rate-limited API isn't hit every minute
+    await env.SUBSCRIBERS!.put(key, JSON.stringify({ at: now - CAL_FRESH_MS + CAL_RETRY_MS, races: stale.races }));
+    return stale.races;
+  }
 }
 
 const at = (s?: Slot) => (s?.time ? new Date(`${s.date}T${s.time}`) : null);
@@ -164,7 +179,7 @@ async function allSubscribers(env: NotifyEnv) {
 export async function sendReminders(env: NotifyEnv, now = Date.now()) {
   if (!env.SUBSCRIBERS || !env.SMTP_USER || !env.SMTP_PASS) return;
   const year = new Date(now).getUTCFullYear();
-  const due = dueSessions(await calendar(env, year), now);
+  const due = dueSessions(await calendar(env, year, now), now);
   if (!due.length) return;
 
   const base = env.PUBLIC_URL ?? (await env.SUBSCRIBERS.get("meta:base")) ?? "";
