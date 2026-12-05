@@ -14,6 +14,7 @@ every circuit in 3D, a live timing dashboard and a lap-by-lap telemetry lab — 
 ![three.js](https://img.shields.io/badge/three.js-3D-000000?logo=threedotjs)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20KV%20%2B%20Cron-f38020?logo=cloudflare&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-96-6b8e23)
+![License: MIT](https://img.shields.io/badge/license-MIT-a9a9a9)
 ![a11y](https://img.shields.io/badge/axe-0%20serious%20issues-0047ab)
 
 <img src="docs/screenshots/home.jpg" alt="ApexLab home: oversized brutalist type over a 3D globe lit by the real sun, next to the Qatar Grand Prix card with local times and a countdown" width="100%" />
@@ -175,6 +176,10 @@ npx wrangler secret put SMTP_PASS   # its 16-character app password
 ```
 
 `wrangler.jsonc` also sets `LIVETIMING_API_URL`, `SMTP_HOST`/`SMTP_PORT` (Gmail, 465) and the `* * * * *` cron: reminders every minute, the Render keep-alive every 10th. Gmail allows about 500 emails a day, which is the practical ceiling for the subscriber list. Render's free plan allows 750 instance-hours a month per workspace — enough for one always-on service.
+
+## License
+
+The code is released under the [MIT License](LICENSE). That covers this repository's source only: Formula 1 car renders and driver portraits, F1 data from Jolpica/OpenF1 and any audio you add stay under their owners' terms (see below).
 
 ## Rights
 
